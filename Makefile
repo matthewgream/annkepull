@@ -11,6 +11,7 @@ all: check
 
 check: $(TARGET)
 	node --check $(TARGET)
+	node --check annkeconf
 	@echo "syntax OK"
 format:
 	prettier --write $(TARGET)
@@ -43,6 +44,7 @@ define install_timer_systemd
 endef
 install_target: $(TARGET)
 	install -m 755 $(TARGET) $(DIR_INSTALL)/$(INSTALL)
+	install -m 755 annkeconf $(DIR_INSTALL)/annkeconf
 # 600: it holds the camera password
 install_default: $(CFG_SRC)
 	@echo "installing config from $(CFG_SRC)"
@@ -55,10 +57,13 @@ install: check install_target install_default install_storage install_timer
 # a run now, in the background, instead of waiting for the timer
 run:
 	systemctl start --no-block $(INSTALL)
+# the cameras' configurations now: a snapshot of each that changed (configs=, /opt/annkepull/configs)
+configs:
+	annkeconf /etc/default/$(INSTALL)
 status:
 	@systemctl --no-pager --lines=0 status $(INSTALL).timer $(INSTALL) || true
 	@journalctl -u $(INSTALL) -n 10 --no-pager -o cat
 .PHONY: install install_target install_default install_storage install_timer
-.PHONY: run status
+.PHONY: run configs status
 
 ##

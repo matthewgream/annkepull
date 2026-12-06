@@ -26,6 +26,7 @@ gets a `_1` suffix.
 | `annkepull` | the tool (Node, no npm deps; uses `curl`, `ffmpeg`, `ffprobe`) |
 | `annkepull.timer` | runs `annkepull.service` at 04:00, 10:00, 16:00 and 22:00 (+ up to 30 min), catching up after downtime |
 | `annkepull-storage.service` | gate: the run needs `opt-storage-disk.mount` |
+| `annkeconf` | keeps each camera's configuration, a snapshot when it changes (below); run before each pull |
 
 ## Install
 
@@ -69,7 +70,33 @@ short while; a camera that fails 5 downloads in a row is left for the next run.
   (`/ISAPI/System/time`) and adds it back. side (build 220316) reports true UTC. To check a camera,
   compare a clip's on-screen clock with its file name, in both halves of the year.
 - The download is a GET with a body, which `fetch()` will not send -- hence curl.
-- A camera without an SD card (e.g. `wide`) has nothing to pull; leave it out of the config.
+- A camera without an SD card (e.g. `wide`) has nothing to pull: give it `clips-<name>=no` (annkeconf
+  still keeps its configuration), or leave it out of the config.
+
+## annkeconf: the cameras' configurations
+
+`annkeconf` keeps each camera's settings: every settings page it answers over ISAPI (the device, its
+network and access, video and image, motion and tamper detection, what events trigger, the recording
+schedule, the card), one XML file a page, saved as a dated snapshot whenever any of them differs from
+the last one:
+
+    <configs>/<camera>/<YYYYMMDD-HHMMSS>/<page>.xml     (page: its ISAPI path, / as -)
+    <configs>/<camera>/latest -> the newest
+
+So a change -- made in the app, the web UI, or by a reset -- can be found (`diff -r` two snapshots)
+and undone (PUT the page back to `/ISAPI/<page>`). It runs before each pull (`annkepull.service`), and
+on demand with `make configs`. Values that change by themselves (the clock, the card's free space) are
+kept but not compared; a page a camera doesn't answer (403/404/500: not on its model) is left out.
+
+It uses annkepull's config: every `camera-<name>`, `clips-<name>=no` ones too, and `configs=<dir>`
+(default `/opt/annkepull/configs`). The snapshots hold the cameras' network, cloud, FTP and mail
+settings and user names, so they are kept 700/600 and out of git.
+
+The camera's own backup file (`/ISAPI/System/configurationData`) isn't taken: its export wants a
+secret key in a form this firmware (V5.7.1) doesn't document, and answers `cfgFileSecretKeyError`.
+
+Why: on 2026-11-26 a settings change from the app left side's motion-detection area empty (its
+`gridMap` all zeros), and the camera recorded nothing for ten days with every setting looking right.
 
 ## License
 

@@ -1,2 +1,4 @@
 # per-host configs stay local: they hold passwords
 annkepull.*.cfg
+# annkeconf's snapshots of the cameras' configurations: their network, cloud, FTP and mail settings, user names
+configs/
