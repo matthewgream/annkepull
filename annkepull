@@ -49,7 +49,7 @@ const num = (k, d) => (cfg[k] !== undefined && cfg[k] !== '' && !isNaN(Number(cf
 const CAMERAS = Object.entries(cfg)                 // camera-<name>=<host>, times-<name>=utc|current-offset
     .filter(([k, v]) => k.startsWith('camera-') && v)
     .map(([k, v]) => k.slice('camera-'.length))
-    .filter((name) => cfg[`clips-${name}`] !== 'no')   // clips-<name>=no: no card (its configuration only: annkeconf)
+    .filter((name) => cfg[`clips-${name}`] !== 'no')   // clips-<name>=no: no card
     .map((name) => ({ name, host: cfg[`camera-${name}`], currentOffset: cfg[`times-${name}`] === 'current-offset' }));
 const ARCHIVE = cfg['archive'] || '/opt/storage/camera';
 const USERNAME = cfg['username'] || 'admin';
