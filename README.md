@@ -8,7 +8,7 @@ left, and one drives the cameras themselves:
 | **annkepull** | fetches the event clips from the cameras' SD cards into the archive, every 2 hours by day, 4 by night |
 | [annkescan](https://github.com/matthewgream/annkescan) | flags the people, animals and vehicles in each clip, with reports to MQTT; and vehicles at the wide camera, as its stills come; and, once they are old, removes the clips with nothing in them (annkeprune) |
 | [annkeserv](https://github.com/matthewgream/annkeserv) | browses the archive over HTTP, with what annkescan found |
-| [annkemqtt](https://github.com/matthewgream/annkemqtt) | the cameras over MQTT, and back: their alarm (a siren, spoken warnings, a prompt tone) sounded, and their white light on for a while, on request, for the house console; and keeps each camera's settings, a snapshot when they change (annkeconf) |
+| [annkemqtt](https://github.com/matthewgream/annkemqtt) | the cameras over MQTT, and back: their alarm (a siren, spoken warnings, a prompt tone) sounded, their white light on for a while, and a recording to their cards, on request, for the house console; and keeps each camera's settings, a snapshot when they change (annkeconf) |
 
 The archive's three share nothing but its files (`<archive>/<camera>/<YYYYMMDD>/recording_<...>.mp4`, with annkescan's
 `.json` and `.jpg` beside each clip), and annkemqtt nothing but the cameras, so each runs on its own.
