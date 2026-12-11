@@ -1,9 +1,10 @@
 [Unit]
-Description=annkepull - pull of new camera SD-card clips, every 6 hours
+Description=annkepull - pull of new camera SD-card clips, every 2 hours by day, 4 by night
 
 [Timer]
-OnCalendar=*-*-* 04,10,16,22:00
-RandomizedDelaySec=30m
+OnCalendar=*-*-* 07,09,11,13,15,17,19,21:00
+OnCalendar=*-*-* 01,05:00
+RandomizedDelaySec=15m
 Persistent=true
 
 [Install]

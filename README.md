@@ -4,14 +4,14 @@ One of three tools for an archive of Annke camera clips, each working on what th
 
 | | |
 |---|---|
-| **annkepull** | fetches the event clips from the cameras' SD cards into the archive, every 6 hours |
+| **annkepull** | fetches the event clips from the cameras' SD cards into the archive, every 2 hours by day, 4 by night |
 | [annkescan](https://github.com/matthewgream/annkescan) | flags the people, animals and vehicles in each clip, with a daily report to MQTT; and vehicles at the wide camera, as its stills come |
 | [annkeserv](https://github.com/matthewgream/annkeserv) | browses the archive over HTTP, with what annkescan found |
 
 They share nothing but the archive's files (`<archive>/<camera>/<YYYYMMDD>/recording_<...>.mp4`, with
 annkescan's `.json` and `.jpg` beside each clip), so each runs on its own.
 
-Archives the event clips that Annke cameras record to their own SD cards. Runs every 6 hours from a
+Archives the event clips that Annke cameras record to their own SD cards. Runs every 2 hours by day, 4 by night from a
 systemd timer; each run fetches every clip on each card that is not in the archive yet, so the first run
 backfills whatever the cards still hold and later runs pick up just the new ones.
 
@@ -24,7 +24,7 @@ gets a `_1` suffix.
 | | |
 |---|---|
 | `annkepull` | the tool (Node, no npm deps; uses `curl`, `ffmpeg`, `ffprobe`) |
-| `annkepull.timer` | runs `annkepull.service` at 04:00, 10:00, 16:00 and 22:00 (+ up to 30 min), catching up after downtime |
+| `annkepull.timer` | runs `annkepull.service` every 2 hours from 07:00 to 21:00, then at 01:00 and 05:00 (+ up to 15 min), catching up after downtime: new clips sooner by day, for the house console |
 | `annkepull-storage.service` | gate: the run needs `opt-storage-disk.mount` |
 | `annkeconf` | keeps each camera's configuration, a snapshot when it changes (below); run before each pull |
 
